@@ -1,8 +1,7 @@
-# Builds the playable release: the game files from the two original disc images plus our ddraw.dll, launcher,
-# settings and readme.
-# Usage: powershell -ExecutionPolicy Bypass -File tools/make_dist.ps1 [-En path\to\EN.iso|zip] [-It path\to\IT.iso|zip]
-# Writes dist\Toy Story 2\ and dist\ToyStory2-Revived.zip. Needs Python 3, 7-Zip and Visual Studio 2022 (C++).
-param([string]$En = "", [string]$It = "")
+# Builds the release: our ddraw.dll, the launcher (which copies the game from the player's original disc on first
+# start), settings and readme. The game itself is not in it.
+# Usage: powershell -ExecutionPolicy Bypass -File tools/make_dist.ps1
+# Writes dist\Toy Story 2\ and dist\ToyStory2-Revived.zip. Needs 7-Zip and Visual Studio 2022 (C++).
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -16,24 +15,15 @@ if (-not (Test-Path $sevenZip)) { throw "7-Zip not found: $sevenZip" }
 if ($LASTEXITCODE) { throw "build failed" }
 
 Remove-Item $dist -Recurse -Force -ErrorAction SilentlyContinue
-$discArgs = @()
-if ($En) { $discArgs += "--en", $En }
-if ($It) { $discArgs += "--it", $It }
-python (Join-Path $root "tools\build.py") @discArgs --out $game
-if ($LASTEXITCODE) { throw "tools\build.py failed" }
-
-Copy-Item (Join-Path $root "wrapper\build\ddraw\Release\ddraw.dll") $game
-Copy-Item (Join-Path $root "wrapper\build\launcher\Release\ToyStory2.exe") $game
-Copy-Item (Join-Path $root "wrapper\ToyStory2Revived.ini") $game
-Copy-Item (Join-Path $root "docs\README-Revived.txt") $game
-
-# a release is complete or it is not made
-$required = "toy2_en.exe", "toy2_it.exe", "ddraw.dll", "ToyStory2.exe", "ToyStory2Revived.ini", "README-Revived.txt",
-            "data\common\toy2.cfg", "data\common\cd\validate.tta", "data\en\cd\rtlibs", "data\it\cd\rtlibs"
-foreach ($f in $required) {
-    if (-not (Test-Path (Join-Path $game $f))) { throw "missing from the release: $f" }
+New-Item -ItemType Directory -Force $game | Out-Null
+$files = "wrapper\build\ddraw\Release\ddraw.dll", "wrapper\build\launcher\Release\ToyStory2.exe",
+         "wrapper\ToyStory2Revived.ini", "docs\README-Revived.txt"
+foreach ($f in $files) {
+    $src = Join-Path $root $f
+    if (-not (Test-Path $src)) { throw "missing from the release: $f" }
+    Copy-Item $src $game
 }
 
-& $sevenZip a -tzip -mx=7 $zip $game | Out-Null
+& $sevenZip a -tzip -mx=9 $zip $game | Out-Null
 if ($LASTEXITCODE) { throw "zip failed" }
-Write-Output "$zip ($([math]::Round((Get-Item $zip).Length / 1MB)) MB)"
+Write-Output "$zip ($([math]::Round((Get-Item $zip).Length / 1KB)) KB)"

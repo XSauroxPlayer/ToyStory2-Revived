@@ -121,3 +121,15 @@ itself, not a rendering fault.
 DirectSound and DirectShow, both still in Windows. `audio.c` silences both for test runs only (`TS2_MUTE=1`):
 volume control added to every secondary buffer and held at the minimum, and the films' graph muted through
 `IBasicAudio`.
+
+## Release without the game
+
+The release zip holds only the port (ddraw.dll, ToyStory2.exe, ini, readme). The launcher copies the game from the
+player's disc (`launcher/disc.c`): an ISO 9660 image read directly (Joliet names when present; raw 2352-byte
+sectors of .bin/.img/.mdf too, mode 1 or 2) or a folder (the CD drive or a copy). It takes `Setup/Toy2/HD/data` to
+`data/<l>/`, `Setup/Toy2/CD` to `data/<l>/cd/` and `Setup/Toy2/HD/toy2.exe` to `toy2_<l>.exe`, with the same skip
+list as `tools/build.py`. The language comes from the exe's PE timestamp (en 0x381979b4, it 0x38aaefb0); the exe is
+written last, so a language counts as present only after a complete copy. Nothing goes to `data/common` (that
+sharing is only `tools/build.py`'s), and the DLL's lookup (`data/<l>`, then `data/common`) finds everything.
+Checked: both images imported this way are byte-identical to the `tools/build.py` folder, and the game runs in both
+languages. `ToyStory2.exe --add-disc <image or folder>` does it without the window (exit code 0 when done).

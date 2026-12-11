@@ -17,8 +17,14 @@ correzione è una DLL accanto a loro, un piccolo launcher per la lingua e un fil
 
 ## Giocare
 
+Serve il disco originale per PC, italiano o inglese (o entrambi, per avere le due lingue): il CD, una copia dei suoi
+file o un'immagine del disco (`.iso`, oppure `.bin`/`.img`/`.mdf` grezzi). Il gioco non è incluso.
+
 1. Scarica `ToyStory2-Revived.zip` dalla pagina [Releases](../../releases) ed estrailo.
-2. Avvia `Toy Story 2\ToyStory2.exe` e scegli la lingua.
+2. Avvia `Toy Story 2\ToyStory2.exe`. La prima volta fai clic su **Da un'immagine del disco...** o **Dal CD o da una
+   cartella...** e scegli il tuo disco: il launcher copia il gioco nella cartella (circa 600 MB per disco, un minuto
+   o meno). Ripeti con l'altro disco per aggiungere la sua lingua.
+3. Scegli la lingua.
 
 Non serve installare nulla e non viene scritto niente nel registro o fuori dalla cartella. Il gioco va in una
 finestra senza bordi a schermo intero, grande quanto il monitor. I salvataggi e le impostazioni del gioco stanno in
@@ -69,24 +75,26 @@ finestra senza bordi a schermo intero, grande quanto il monitor. I salvataggi e 
 
 ## Compilare
 
-Servono Python 3, 7-Zip e Visual Studio 2022 con C++. Il gioco non è in questo repository: metti le due immagini
-dei dischi in `iso\en\ToyStory2.iso` (655.325.184 byte, MD5 `5b1ab2835aeb31025a74aa1b75f2bc55`) e
-`iso\it\ToyStory2.iso` (624.023.552 byte, MD5 `8298bf386c241ddaa241ecc03d59d51f`), oppure passa i loro percorsi.
+Servono 7-Zip e Visual Studio 2022 con C++.
 
 ```
-powershell -ExecutionPolicy Bypass -File tools/make_dist.ps1 [-En percorso\en.iso] [-It percorso\it.iso]
+powershell -ExecutionPolicy Bypass -File tools/make_dist.ps1
 ```
 
-Esegue `build.bat` (la DLL e il launcher) e `tools\build.py` (la cartella del gioco, letta direttamente dalle ISO),
-poi scrive `dist\Toy Story 2\` e `dist\ToyStory2-Revived.zip`. `python tools\build.py` da solo crea `game\` per lo
-sviluppo; `build.bat` poi ci copia la DLL e il launcher.
+Esegue `build.bat` (la DLL e il launcher) e scrive `dist\Toy Story 2\` e `dist\ToyStory2-Revived.zip`, che
+contengono solo i file del port.
+
+Per lo sviluppo (serve anche Python 3), `python tools\build.py` crea `game\` da entrambe le immagini dei dischi,
+lette direttamente dalle ISO: mettile in `iso\en\ToyStory2.iso` (655.325.184 byte, MD5
+`5b1ab2835aeb31025a74aa1b75f2bc55`) e `iso\it\ToyStory2.iso` (624.023.552 byte, MD5
+`8298bf386c241ddaa241ecc03d59d51f`), oppure passa `--en` / `--it`. `build.bat` poi ci copia la DLL e il launcher.
 
 | Percorso | Contenuto |
 | --- | --- |
 | `wrapper\src\` | i sorgenti di `ddraw.dll` (C): DirectDraw, Direct3D, i renderer GPU e software |
 | `wrapper\src\game.c` | ciò che è specifico del gioco: registro, percorsi, salvataggi, finestra della modalità video |
 | `wrapper\ToyStory2Revived.ini` | le impostazioni di default |
-| `launcher\` | `ToyStory2.exe`, la scelta della lingua |
+| `launcher\` | `ToyStory2.exe`, la scelta della lingua; `disc.c` copia il gioco dal disco del giocatore (immagine o cartella) |
 | `tools\` | `build.py`, `make_dist.ps1`, `run_test.ps1` e `deskrun.c` (test su un desktop nascosto), `contact.py`, `fn.py`, `findsig.py`, `disasm.py`, `ghidra\` |
 | `NOTES.md` | come funzionano il gioco e il port, e le scoperte dietro ogni correzione (in inglese) |
 
@@ -105,7 +113,8 @@ Le variabili d'ambiente lette da `ddraw.dll` sono elencate nel [README inglese](
 ## Licenza
 
 Il codice di questo repository è sotto [licenza MIT](LICENSE). Toy Story 2 e i suoi dati appartengono ai rispettivi
-titolari dei diritti.
+titolari dei diritti. È un progetto amatoriale, non affiliato né approvato da Disney, Pixar, Activision o Traveller's
+Tales.
 
 ## Supporto
 

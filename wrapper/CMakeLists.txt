@@ -29,8 +29,8 @@ target_compile_options(deskrun PRIVATE /W3 /utf-8)
 target_link_libraries(deskrun PRIVATE user32 gdi32)
 
 # ToyStory2.exe: the language choice, then toy2_en.exe or toy2_it.exe.
-add_executable(launcher WIN32 ../launcher/launcher.c ../launcher/launcher.manifest)
+add_executable(launcher WIN32 ../launcher/launcher.c ../launcher/disc.c ../launcher/launcher.manifest)
 set_target_properties(launcher PROPERTIES OUTPUT_NAME ToyStory2 RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/launcher)
 target_compile_definitions(launcher PRIVATE _CRT_SECURE_NO_WARNINGS)
 target_compile_options(launcher PRIVATE /W3 /utf-8)
-target_link_libraries(launcher PRIVATE comctl32 shell32)
+target_link_libraries(launcher PRIVATE comctl32 comdlg32 shell32 ole32)
